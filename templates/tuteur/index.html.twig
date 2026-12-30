@@ -55,7 +55,6 @@
                 </tr>
             </thead>
             <tbody>
-                {% set total = 0 %}
                 {% for tuteur in tuteurs %}
                     <tr>
                         <td>{{ tuteur.nom }}</td>
@@ -69,10 +68,6 @@
                         </td>
                     </tr>
 
-                    {% if loop.last %}
-                        {% set total = loop.length %}
-                    {% endif %}
-
                 {% else %}
                     <tr>
                         <td colspan="{{ colonnes|length }}">Aucun tuteur</td>
@@ -81,6 +76,6 @@
             </tbody>
         </table>
 
-        <p>{{ total }} tuteur(s)</p>
+        <p>{{ tuteurs|length }} tuteur(s)</p>
     {% endif %}
 {% endblock %}

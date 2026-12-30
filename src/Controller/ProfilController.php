@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Entity\Profil;
+use App\Repository\CoeurRepository;
 use App\Repository\ProfilRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -34,7 +35,7 @@ final class ProfilController extends AbstractController
     }
 
     #[Route('/profils/{id<\d+>}', name: 'profil_show', methods: ['GET'])]
-    public function show(int $id, ProfilRepository $repo): Response
+    public function show(int $id, Request $request, ProfilRepository $repo, CoeurRepository $coeurRepo): Response
     {
         $profil = $repo->find($id);
 
@@ -42,8 +43,66 @@ final class ProfilController extends AbstractController
             throw $this->createNotFoundException('Profil introuvable.');
         }
 
+        // État de la relation avec le profil courant
+        $moi = $this->profilCourant($request, $repo);
+        $envoye = $moi && $coeurRepo->findOneBy(['emetteur' => $moi, 'destinataire' => $profil]);
+        $recu = $moi && $coeurRepo->findOneBy(['emetteur' => $profil, 'destinataire' => $moi]);
+
         return $this->render('profil/show.html.twig', [
             'profil' => $profil,
+            'moi' => $moi,
+            'envoye' => $envoye,
+            'recu' => $recu,
+            'match' => $envoye && $recu,
+        ]);
+    }
+
+    #[Route('/decouvrir', name: 'profil_decouvrir', methods: ['GET'])]
+    public function decouvrir(Request $request, ProfilRepository $repo, CoeurRepository $coeurRepo): Response
+    {
+        $moi = $this->profilCourant($request, $repo);
+        if (!$moi) {
+            $this->addFlash('warning', 'Choisissez d\'abord un profil.');
+
+            return $this->redirectToRoute('demo_connexion');
+        }
+
+        $ville = trim((string) $request->query->get('ville', ''));
+        $saisieMin = trim((string) $request->query->get('ageMin', ''));
+        $saisieMax = trim((string) $request->query->get('ageMax', ''));
+
+        // Une saisie vide ou non numérique signifie « aucun filtre »
+        $ageMin = ctype_digit($saisieMin) ? (int) $saisieMin : null;
+        $ageMax = ctype_digit($saisieMax) ? (int) $saisieMax : null;
+
+        $erreur = null;
+        $profils = [];
+
+        foreach ([$ageMin, $ageMax] as $age) {
+            if ($age !== null && ($age < 18 || $age > 99)) {
+                $erreur = 'Les âges doivent être compris entre 18 et 99 ans.';
+            }
+        }
+        if ($erreur === null && $ageMin !== null && $ageMax !== null && $ageMin > $ageMax) {
+            $erreur = 'L\'âge minimum ne peut pas dépasser l\'âge maximum.';
+        }
+
+        if ($erreur === null) {
+            // Contient toujours au moins mon identifiant : NOT IN () vide serait invalide en SQL
+            $exclus = [$moi->getId()];
+            foreach ($coeurRepo->findBy(['emetteur' => $moi]) as $coeur) {
+                $exclus[] = $coeur->getDestinataire()->getId();
+            }
+
+            $profils = $repo->decouvrir($exclus, $ville, $ageMin, $ageMax);
+        }
+
+        return $this->render('profil/decouvrir.html.twig', [
+            'profils' => $profils,
+            'erreur' => $erreur,
+            'ville' => $ville,
+            'ageMin' => $saisieMin,
+            'ageMax' => $saisieMax,
         ]);
     }
 
