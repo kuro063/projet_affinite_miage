@@ -16,23 +16,37 @@
         {% endif %}
     </head>
     
-    {% for message in app.flashes('success') %}
-    <div class="flash flash-success">{{ message }}</div>
-    {% endfor %}
-
     <body>
         <header>
             <nav>
                 <span class="app-name">App Tuteur</span>
+                {% set route = app.request.attributes.get('_route') %}
                 <ul>
-                    <li><a href="{{ path('tuteur_index') }}">Tuteurs</a></li>
-                    <li><a href="{{ path('profil_index') }}">Étudiants</a></li>
-                    <li><a href="{{ path('sujet_index') }}">Sujets</a></li>
+                    <li><a href="{{ path('tuteur_index') }}" class="{{ route == 'tuteur_index' ? 'actif' : '' }}">Tuteurs</a></li>
+                    <li><a href="{{ path('profil_index') }}" class="{{ route == 'profil_index' ? 'actif' : '' }}">Étudiants</a></li>
+                    <li><a href="{{ path('sujet_index') }}" class="{{ route == 'sujet_index' ? 'actif' : '' }}">Sujets</a></li>
                 </ul>
+                <div class="profil-courant">
+                    {% if app.session.get('profil_pseudo') %}
+                        Connecté·e : <strong>{{ app.session.get('profil_pseudo') }}</strong>
+                        <form method="post" action="{{ path('demo_deconnexion') }}" style="display:inline">
+                            <input type="hidden" name="_token" value="{{ csrf_token('demo_deconnexion') }}">
+                            <button type="submit">Changer de profil</button>
+                        </form>
+                    {% else %}
+                        <a href="{{ path('demo_connexion') }}">Choisir un profil</a>
+                    {% endif %}
+                </div>
             </nav>
         </header>
 
         <main>
+            {% for type, messages in app.flashes %}
+                {% for message in messages %}
+                    <div class="flash flash-{{ type }}">{{ message }}</div>
+                {% endfor %}
+            {% endfor %}
+
             {% block body %}{% endblock %}
         </main>
 

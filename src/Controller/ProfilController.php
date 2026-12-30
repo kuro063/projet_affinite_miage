@@ -12,6 +12,14 @@ use Symfony\Component\Routing\Attribute\Route;
 
 final class ProfilController extends AbstractController
 {
+    private function profilCourant(Request $request, ProfilRepository $repo): ?Profil
+    {
+        $id = $request->getSession()->get('profil_id');
+        $profil = $id ? $repo->find($id) : null;
+
+        return ($profil && $profil->isActif()) ? $profil : null;
+    }
+
     #[Route('/profils', name: 'profil_index', methods: ['GET'])]
     public function index(ProfilRepository $repo, Request $request): Response
     {
