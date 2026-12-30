@@ -1,0 +1,37 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Profils — Affinités{% endblock %}
+
+{% block body %}
+    <form method="get" action="{{ path('profil_index') }}">
+        <label>
+            Ville
+            <input type="text" name="ville" value="{{ ville|default('') }}">
+        </label>
+        <label>
+            Pseudo
+            <input type="text" name="pseudo" value="{{ pseudo|default('') }}">
+        </label>
+        <button type="submit">Rechercher</button>
+        <a href="{{ path('profil_index') }}">Réinitialiser</a>
+    </form>
+
+    <h1>Nos profils</h1>
+
+    {% for label, messages in app.flashes %}
+        {% for message in messages %}
+            <div class="flash-{{ label }}">{{ message }}</div>
+        {% endfor %}
+    {% endfor %}
+
+    <a href="{{ path('profil_nouveau') }}">Nouveau profil</a>
+
+    {% for profil in profils %}
+        <div class="profil-item">
+            {% include 'profil/_carte.html.twig' with {'profil': profil} %}
+            <a href="{{ path('profil_show', { id: profil.id }) }}">Voir</a>
+        </div>
+    {% else %}
+        <p>Aucun profil</p>
+    {% endfor %}
+{% endblock %}

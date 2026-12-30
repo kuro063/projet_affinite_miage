@@ -1,0 +1,17 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Inscription d'un tuteur - {{ parent() }}{% endblock %}
+
+{% block body %}
+    <h1>Inscription d'un tuteur</h1>
+
+    {% if erreurs is not empty %}
+        <ul class="erreurs">
+            {% for erreur in erreurs %}
+                <li>{{ erreur }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    {{ include('form/_formulaire.html.twig') }}
+{% endblock %}

@@ -1,0 +1,86 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Liste des tuteurs - {{ parent() }}{% endblock %}
+
+{% block body %}
+    <h1>Liste des tuteurs</h1>
+
+    <p>
+        <a href="{{ path('tuteur_index', app.request.query.all|merge({vue: 'tableau'})) }}">Vue tableau</a> |
+        <a href="{{ path('tuteur_index', app.request.query.all|merge({vue: 'cartes'})) }}">Vue cartes</a>
+    </p>
+
+    {% if vue == 'cartes' %}
+        <div class="tuteurs-grid">
+            {% for tuteur in tuteurs %}
+                {{ include('partials/_tuteur_card.html.twig', {tuteur: tuteur}) }}
+            {% else %}
+                <p>Aucun tuteur</p>
+            {% endfor %}
+        </div>
+        <p>{{ tuteurs|length }} tuteur(s)</p>
+        
+    {% else %}
+        <table>
+            <thead>
+                <tr>
+                    <th>
+                        <a href="{{ path('tuteur_index', app.request.query.all|merge({
+                            sort: 'nom',
+                            dir: (sort == 'nom' and dir == 'asc') ? 'desc' : 'asc'
+                        })) }}">
+                            NOM {% if sort == 'nom' %}{{ dir == 'asc' ? '▲' : '▼' }}{% endif %}
+                        </a>
+                    </th>
+                    <th>PRÉNOM</th>
+                    <th>
+                        <a href="{{ path('tuteur_index', app.request.query.all|merge({
+                            sort: 'entreprise',
+                            dir: (sort == 'entreprise' and dir == 'asc') ? 'desc' : 'asc'
+                        })) }}">
+                            ENTREPRISE {% if sort == 'entreprise' %}{{ dir == 'asc' ? '▲' : '▼' }}{% endif %}
+                        </a>
+                    </th>
+                    <th>EMAIL</th>
+                    <th>TÉLÉPHONE</th>
+                    <th>
+                        <a href="{{ path('tuteur_index', app.request.query.all|merge({
+                            sort: 'nb_etudiants',
+                            dir: (sort == 'nb_etudiants' and dir == 'asc') ? 'desc' : 'asc'
+                        })) }}">
+                            NB ÉTUDIANTS {% if sort == 'nb_etudiants' %}{{ dir == 'asc' ? '▲' : '▼' }}{% endif %}
+                        </a>
+                    </th>
+                    <th>ACTIONS</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% set total = 0 %}
+                {% for tuteur in tuteurs %}
+                    <tr>
+                        <td>{{ tuteur.nom }}</td>
+                        <td>{{ tuteur.prenom }}</td>
+                        <td>{{ tuteur.entreprise }}</td>
+                        <td>{{ tuteur.email }}</td>
+                        <td>{{ tuteur.telephone|default('-') }}</td>
+                        <td>{{ tuteur.etudiants|length }}</td>
+                        <td>
+                            <a href="{{ path('tuteur_show', {id: tuteur.id}) }}">Voir</a>
+                        </td>
+                    </tr>
+
+                    {% if loop.last %}
+                        {% set total = loop.length %}
+                    {% endif %}
+
+                {% else %}
+                    <tr>
+                        <td colspan="{{ colonnes|length }}">Aucun tuteur</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <p>{{ total }} tuteur(s)</p>
+    {% endif %}
+{% endblock %}
