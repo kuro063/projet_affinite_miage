@@ -1,0 +1,62 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Statistiques{% endblock %}
+
+{% block body %}
+    <h1>Statistiques</h1>
+
+    <article class="carte-profil">
+        <h2>Profils actifs</h2>
+        <p>{{ nbProfilsActifs }}</p>
+    </article>
+
+    <article class="carte-profil">
+        <h2>Total des cœurs envoyés</h2>
+        <p>{{ nbCoeurs }}</p>
+    </article>
+
+    {# Twig permet d'écrire ligne.ville même sur un tableau car le point (.) teste automatiquement $ligne['ville'] (tableau) puis $ligne->getVille() (objet). #}
+    <h2>Profils actifs par ville</h2>
+    {% if parVille is not empty %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Ville</th>
+                    <th>Nombre de profils</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ligne in parVille %}
+                    <tr>
+                        <td>{{ ligne.ville }}</td>
+                        <td>{{ ligne.nombre }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>Aucun profil actif pour le moment.</p>
+    {% endif %}
+
+    <h2>Profils les plus aimés</h2>
+    {% if lesPlusAimes is not empty %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Pseudo</th>
+                    <th>Cœurs reçus</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ligne in lesPlusAimes %}
+                    <tr>
+                        <td>{{ ligne.pseudo }}</td>
+                        <td>{{ ligne.nombre }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>Aucun cœur reçu pour le moment.</p>
+    {% endif %}
+{% endblock %}
