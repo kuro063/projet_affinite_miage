@@ -1,12 +1,26 @@
 {% extends 'base.html.twig' %}
+{% import 'macros/ui.html.twig' as ui %}
 
 {% block title %}{{ profil.pseudo }} — Affinités{% endblock %}
 
 {% block body %}
-    {% include 'profil/_carte.html.twig' with {'profil': profil} %}
+    <h1>{{ profil.pseudo }}</h1>
+    <p>{{ profil.age }} ans — {{ profil.ville }}</p>
+
+    {% if match %}
+        <p>{{ ui.badge('C\'est un match !', 'success') }}</p>
+    {% elseif envoye %}
+        <p>{{ ui.badge('Vous lui avez envoyé un cœur') }}</p>
+    {% elseif recu %}
+        <p>{{ ui.badge('Ce profil vous a envoyé un cœur', 'warning') }}</p>
+    {% endif %}
 
     <p>{{ profil.description }}</p>
     <p>Inscrit le : {{ profil.dateInscription|date('d/m/Y à H:i') }}</p>
+
+    {% if moi and moi.id != profil.id and not envoye %}
+        {% include 'profil/_bouton_coeur.html.twig' with {profil: profil} %}
+    {% endif %}
 
     <a href="{{ path('profil_modifier', { id: profil.id }) }}">Modifier</a><br>
 
