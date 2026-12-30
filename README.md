@@ -62,7 +62,7 @@ Le projet tourne dans l'environnement Docker du TP (PHP 8.1, nginx, MySQL, phpMy
 ## Choix effectués
 
 - La session ne contient que l'identifiant et le pseudo du profil. Le profil est relu en base à chaque requête, pour ne pas utiliser un profil modifié ou désactivé entre-temps.
-- Un cœur est unique par couple émetteur/destinataire : le contrôleur affiche un message et une contrainte unique protège la base.
+- Un profil ne peut envoyer qu'un seul cœur à un même profil (contrainte unique en base).
 - Supprimer un profil supprime ses cœurs (`onDelete: CASCADE`).
 - Toute action qui modifie la base ou la session passe par POST avec un jeton CSRF. Seul l'émetteur peut retirer un cœur (sinon erreur 403).
 - Dans Découvrir, un âge vide ou non numérique est ignoré ; un âge hors de 18–99 affiche une erreur.
@@ -71,6 +71,4 @@ Le projet tourne dans l'environnement Docker du TP (PHP 8.1, nginx, MySQL, phpMy
 
 - Il n'y a pas d'authentification : n'importe qui peut choisir ou modifier n'importe quel profil.
 - La page d'accueil `/` n'existe pas, il faut passer par `/demo/connexion`.
-- `profilCourant()` est recopiée dans deux contrôleurs, comme demandé ; un service éviterait cette répétition.
-- Le pseudo affiché dans le menu n'est mis à jour qu'en choisissant de nouveau le profil.
 - Les exercices facultatifs ne sont pas réalisés.

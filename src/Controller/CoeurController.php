@@ -25,12 +25,10 @@ final class CoeurController extends AbstractController
     #[Route('/profils/{id<\d+>}/coeur', name: 'coeur_envoyer', methods: ['POST'])]
     public function envoyer(int $id, Request $request, ProfilRepository $profilRepo, CoeurRepository $coeurRepo, EntityManagerInterface $em): Response
     {
-        // a) Jeton CSRF
         if (!$this->isCsrfTokenValid('coeur_envoyer_' . $id, $request->request->get('_token'))) {
             throw $this->createAccessDeniedException('Jeton CSRF invalide');
         }
 
-        // b) Profil courant obligatoire
         $moi = $this->profilCourant($request, $profilRepo);
         if (!$moi) {
             $this->addFlash('warning', 'Choisissez d\'abord un profil.');
@@ -38,27 +36,22 @@ final class CoeurController extends AbstractController
             return $this->redirectToRoute('demo_connexion');
         }
 
-        // c) Destinataire existant et actif
         $cible = $profilRepo->find($id);
         if (!$cible || !$cible->isActif()) {
             throw $this->createNotFoundException('Profil introuvable');
         }
 
         if ($cible->getId() === $moi->getId()) {
-            // d) Pas de coeur à soi-même
             $this->addFlash('error', 'Vous ne pouvez pas vous envoyer un cœur à vous-même.');
         } elseif ($coeurRepo->findOneBy(['emetteur' => $moi, 'destinataire' => $cible])) {
-            // e) Pas de doublon
             $this->addFlash('warning', 'Vous avez déjà envoyé un cœur à ' . $cible->getPseudo() . '.');
         } else {
-            // f) Enregistrement
             $coeur = new Coeur();
             $coeur->setEmetteur($moi);
             $coeur->setDestinataire($cible);
             $em->persist($coeur);
             $em->flush();
 
-            // g) Match si le coeur inverse existe déjà
             if ($coeurRepo->findOneBy(['emetteur' => $cible, 'destinataire' => $moi])) {
                 $this->addFlash('success', 'C\'est un match avec ' . $cible->getPseudo() . ' !');
             } else {
@@ -66,7 +59,6 @@ final class CoeurController extends AbstractController
             }
         }
 
-        // h) Retour à la fiche
         return $this->redirectToRoute('profil_show', ['id' => $id]);
     }
 
